@@ -1,5 +1,3 @@
-trigger: none
-
 trigger:
   branches:
     include:
@@ -19,6 +17,14 @@ pr:
 pool: self-hosted
 
 stages:
+  - stage: install_terraform
+    jobs:
+      - job: install
+        displayName: Install Terraform
+        steps:
+          - task: TerraformInstaller@1
+            inputs:
+              terraformVersion: 'latest'
   - stage: deploy_dev
     displayName: Deploy infrastructure to DEV
     variables:
@@ -39,7 +45,7 @@ stages:
 
   - stage: deploy_prd
     displayName: Deploy infrastructure to PRD
-    dependsOn: []
+    dependsOn: [ ]
     condition: and(succeeded(), eq(variables['Build.Reason'], 'Schedule'), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     variables:
       - group: prd
