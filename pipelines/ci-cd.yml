@@ -114,15 +114,11 @@ stages:
           runOnce:
             deploy:
               steps:
-                - download: current
-                  artifact: Functions.Bot.Telegram
-                - task: AzureFunctionApp@2
-                  inputs:
-                    azureSubscription: 'az-dev'
-                    appType: 'functionAppLinux'
+                - template: terraform.infra.yml
+                  parameters:
+                    artifact: Functions.Bot.Telegram
                     appName: '$(bot-functions-name)'
-                    package: '$(Pipeline.Workspace)/Functions.Bot.Telegram/*.zip'
-                    isFlexConsumption: true
+                    serviceConnection: 'az-dev'
       - deployment: deploy_api
         displayName: 'Deploy Azure Functions Web API'
         environment: 'dev'
@@ -130,16 +126,11 @@ stages:
           runOnce:
             deploy:
               steps:
-                - download: current
-                  artifact: Functions.API
-
-                - task: AzureFunctionApp@2
-                  inputs:
-                    azureSubscription: 'az-dev'
-                    appType: 'functionAppLinux'
+                - template: terraform.infra.yml
+                  parameters:
+                    artifact: Functions.API
                     appName: '$(api-functions-name)'
-                    package: '$(Pipeline.Workspace)/Functions.API/*.zip'
-                    isFlexConsumption: true
+                    serviceConnection: 'az-dev'
       - deployment: deploy_generator
         displayName: 'Deploy Azure Functions Generator'
         environment: 'dev'
@@ -147,16 +138,11 @@ stages:
           runOnce:
             deploy:
               steps:
-                - download: current
-                  artifact: Functions.Generator
-
-                - task: AzureFunctionApp@2
-                  inputs:
-                    azureSubscription: 'az-dev'
-                    appType: 'functionAppLinux'
+                - template: terraform.infra.yml
+                  parameters:
+                    artifact: Functions.Generator
                     appName: '$(generator-functions-name)'
-                    package: '$(Pipeline.Workspace)/Functions.Generator/*.zip'
-                    isFlexConsumption: true
+                    serviceConnection: 'az-dev'
       - deployment: deploy_bolero
         displayName: 'Deploy Bolero Web'
         environment: 'dev'
@@ -164,28 +150,9 @@ stages:
           runOnce:
             deploy:
               steps:
-                - download: current
-                  artifact: Bolero.Web
-                - task: ExtractFiles@1
-                  inputs:
-                    archiveFilePatterns: '$(Pipeline.Workspace)/Bolero.Web/Bolero.Web.zip'
-                    destinationFolder: '$(Pipeline.Workspace)/Bolero.Web/dist'
-                    cleanDestinationFolder: true
-                    overwriteExistingFiles: true
-                - task: AzureCLI@2
-                  displayName: 'Copy Bolero Web to Blob Storage'
-                  inputs:
-                    azureSubscription: 'az-dev'
-                    scriptType: bash
-                    scriptLocation: inlineScript
-                    inlineScript: |
-                      az storage blob upload-batch \
-                        --auth-mode login \
-                        --account-name $(web-storage-account) \
-                        -d '$web' \
-                        -s $(Pipeline.Workspace)/Bolero.Web/dist/wwwroot \
-                        --overwrite \
-                        --no-progress
+                - template: bolero,ci-cd.yml
+                  parameters:
+                    serviceConnection: 'az-dev'
   - stage: deploy_prd
     displayName: 'Deploy PRD'
     dependsOn: deploy_dev
@@ -200,15 +167,11 @@ stages:
           runOnce:
             deploy:
               steps:
-                - download: current
-                  artifact: Functions.Bot.Telegram
-
-                - task: AzureFunctionApp@2
-                  inputs:
-                    azureSubscription: 'az-prd'
-                    appType: 'functionAppLinux'
+                - template: terraform.infra.yml
+                  parameters:
+                    artifact: Functions.Bot.Telegram
                     appName: '$(bot-functions-name)'
-                    package: '$(Pipeline.Workspace)/Functions.Bot.Telegram/*.zip'
+                    serviceConnection: 'az-prd'
       - deployment: deploy_api
         displayName: 'Deploy Azure Functions Web API'
         environment: 'prd'
@@ -216,15 +179,11 @@ stages:
           runOnce:
             deploy:
               steps:
-                - download: current
-                  artifact: Functions.API
-
-                - task: AzureFunctionApp@2
-                  inputs:
-                    azureSubscription: 'az-prd'
-                    appType: 'functionAppLinux'
+                - template: azure-functions.ci-cd.yml
+                  parameters:
+                    artifact: Functions.API
                     appName: '$(api-functions-name)'
-                    package: '$(Pipeline.Workspace)/Functions.API/*.zip'
+                    serviceConnection: 'az-prd'
       - deployment: deploy_bolero
         displayName: 'Deploy Bolero Web'
         environment: 'prd'
@@ -232,28 +191,9 @@ stages:
           runOnce:
             deploy:
               steps:
-                - download: current
-                  artifact: Bolero.Web
-                - task: ExtractFiles@1
-                  inputs:
-                    archiveFilePatterns: '$(Pipeline.Workspace)/Bolero.Web/Bolero.Web.zip'
-                    destinationFolder: '$(Pipeline.Workspace)/Bolero.Web/dist'
-                    cleanDestinationFolder: true
-                    overwriteExistingFiles: true
-                - task: AzureCLI@2
-                  displayName: 'Copy Bolero Web to Blob Storage'
-                  inputs:
-                    azureSubscription: 'az-prd'
-                    scriptType: bash
-                    scriptLocation: inlineScript
-                    inlineScript: |
-                      az storage blob upload-batch \
-                        --auth-mode login \
-                        --account-name $(web-storage-account) \
-                        -d '$web' \
-                        -s $(Pipeline.Workspace)/Bolero.Web/dist/wwwroot \
-                        --overwrite \
-                        --no-progress
+                - template: bolero,ci-cd.yml
+                  parameters:
+                    serviceConnection: 'az-prd'
       - deployment: deploy_generator
         displayName: 'Deploy Azure Functions Generator'
         environment: 'prd'
@@ -261,13 +201,8 @@ stages:
           runOnce:
             deploy:
               steps:
-                - download: current
-                  artifact: Functions.Generator
-
-                - task: AzureFunctionApp@2
-                  inputs:
-                    azureSubscription: 'az-prd'
-                    appType: 'functionAppLinux'
+                - template: azure-functions.ci-cd.yml
+                  parameters:
+                    artifact: Functions.Generator
                     appName: '$(generator-functions-name)'
-                    package: '$(Pipeline.Workspace)/Functions.Generator/*.zip'
-                    isFlexConsumption: true
+                    serviceConnection: 'az-prd'

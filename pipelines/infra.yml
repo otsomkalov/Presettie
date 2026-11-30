@@ -1,0 +1,58 @@
+trigger: none
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - deploy
+
+pr:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - deploy
+
+pool: self-hosted
+
+stages:
+  - stage: deploy_dev
+    displayName: Deploy infrastructure to DEV
+    variables:
+      - group: dev
+    jobs:
+      - deployment: apply_dev
+        displayName: Apply Terraform to DEV
+        environment: dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: terraform.infra.yml
+                  parameters:
+                    secureFile: presettie-dev.tfvars
+                    serviceConnection: az-dev
+                    environment: dev
+
+  - stage: deploy_prd
+    displayName: Deploy infrastructure to PRD
+    dependsOn: []
+    condition: and(succeeded(), eq(variables['Build.Reason'], 'Schedule'), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    variables:
+      - group: prd
+    jobs:
+      - deployment: apply_prd
+        displayName: Apply Terraform to PRD
+        environment: prd
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - template: terraform.infra.yml
+                  parameters:
+                    secureFile: presettie-prd.tfvars
+                    serviceConnection: az-prd
+                    environment: prd

@@ -1,0 +1,50 @@
+parameters:
+  - name: environment
+    type: string
+  - name: secureFile
+    type: string
+  - name: serviceConnection
+    type: string
+
+steps:
+  - checkout: self
+
+  - task: DownloadSecureFile@1
+    name: tfvars
+    displayName: Download Terraform variables
+    inputs:
+      secureFile: ${{ parameters.secureFile }}
+
+  - task: TerraformTask@5
+    displayName: Initialize Terraform (${{ parameters.environment }})
+    inputs:
+      provider: azurerm
+      command: init
+      workingDirectory: $(Build.SourcesDirectory)/deploy
+      backendServiceArm: ${{ parameters.serviceConnection }}
+      backendAzureRmContainerName: $(storage-account)
+      backendAzureRmKey: presettie.tfstate
+    env:
+      TF_WORKSPACE: ${{ parameters.environment }}
+
+  - task: TerraformTask@5
+    displayName: Validate Terraform (${{ parameters.environment }})
+    inputs:
+      provider: azurerm
+      command: validate
+      workingDirectory: $(Build.SourcesDirectory)/deploy
+    env:
+      TF_WORKSPACE: ${{ parameters.environment }}
+
+  - task: TerraformTask@5
+    displayName: Apply Terraform (${{ parameters.environment }})
+    inputs:
+      provider: azurerm
+      command: apply
+      workingDirectory: $(Build.SourcesDirectory)/deploy
+      environmentServiceNameAzureRM: ${{ parameters.serviceConnection }}
+      commandOptions: >-
+        -input=false -auto-approve -lock-timeout=5m
+        -var-file="$(tfvars.secureFilePath)"
+    env:
+      TF_WORKSPACE: ${{ parameters.environment }}

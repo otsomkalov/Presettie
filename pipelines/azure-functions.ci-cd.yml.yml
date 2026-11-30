@@ -1,0 +1,19 @@
+parameters:
+  - name: artifact
+    type: string
+  - name: appName
+    type: string
+  - name: serviceConnection
+    type: string
+
+steps:
+  - download: current
+    artifact: ${{ parameters.artifact }}
+
+  - task: AzureFunctionApp@2
+    inputs:
+      azureSubscription: ${{ parameters.serviceConnection }}
+      appType: functionAppLinux
+      appName: '${{ parameters.appName }}'
+      package: '$(Pipeline.Workspace)/${{ parameters.artifact }}/*.zip'
+      isFlexConsumption: 'true'
