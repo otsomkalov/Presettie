@@ -9,6 +9,7 @@ resource "azurerm_key_vault" "kv-presettie" {
   sku_name                   = "standard"
   purge_protection_enabled   = false
   soft_delete_retention_days = 7
+  rbac_authorization_enabled = false
 
   tags = local.tags
 }

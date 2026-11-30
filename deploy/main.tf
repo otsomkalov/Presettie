@@ -1,12 +1,8 @@
 terraform {
-  backend "azurerm" {
-    use_azuread_auth = true
-  }
-
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = ">=4.54.0"
+      version = ">=5.15.0"
     }
   }
 }
@@ -80,6 +76,12 @@ resource "azurerm_storage_container" "stc-generator-deployments-presettie" {
   storage_account_id = azurerm_storage_account.st-presettie.id
 
   name = "generator-deployments"
+}
+
+resource "azurerm_storage_container" "stc-terraform" {
+  storage_account_id = azurerm_storage_account.st-presettie.id
+
+  name = "terraform"
 }
 
 resource "azurerm_storage_queue" "stq-bot-requests-presettie" {

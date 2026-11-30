@@ -15,29 +15,33 @@ steps:
     inputs:
       secureFile: ${{ parameters.secureFile }}
 
+  - task: TerraformInstaller@1
+    displayName: Install Terraform
+    inputs:
+      terraformVersion: 'latest'
+
   - task: TerraformTask@5
-    displayName: Initialize Terraform (${{ parameters.environment }})
+    displayName: Initialize Terraform
     inputs:
       provider: azurerm
       command: init
       workingDirectory: $(Build.SourcesDirectory)/deploy
       backendServiceArm: ${{ parameters.serviceConnection }}
-      backendAzureRmContainerName: $(storage-account)
+      backendAzureRmStorageAccountName: $(storage-account)
+      backendAzureRmContainerName: terraform
       backendAzureRmKey: presettie.tfstate
     env:
       TF_WORKSPACE: ${{ parameters.environment }}
 
   - task: TerraformTask@5
-    displayName: Validate Terraform (${{ parameters.environment }})
+    displayName: Validate Terraform
     inputs:
       provider: azurerm
       command: validate
       workingDirectory: $(Build.SourcesDirectory)/deploy
-    env:
-      TF_WORKSPACE: ${{ parameters.environment }}
 
   - task: TerraformTask@5
-    displayName: Apply Terraform (${{ parameters.environment }})
+    displayName: Apply Terraform
     inputs:
       provider: azurerm
       command: apply

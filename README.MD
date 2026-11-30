@@ -26,6 +26,7 @@ Generate playlist with unique tracks by exporting them from other playlists
 ## CI/CD
 
 Done via ADO pipelines:
-1. Prepare `presettie-dev.tfvars` and `presettie-prd.tfvars` based on `deploy/variables.tf`
-2. Upload to corresponding variable group as secure files
-3. Import `pipelines/infra.yml` pipeline with autodeploy to `dev` from PRs and to `prd` from `main`
+1. Add variables to variable groups using initial deployment
+2. Prepare `presettie-dev.tfvars` and `presettie-prd.tfvars` based on `deploy/variables.tf`
+3. Upload as secure files to ADO library
+4. Import `pipelines/infra.yml` pipeline with autodeploy to `dev` from PRs and to `prd` from `main`

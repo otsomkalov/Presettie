@@ -150,7 +150,7 @@ stages:
           runOnce:
             deploy:
               steps:
-                - template: bolero,ci-cd.yml
+                - template: bolero.ci-cd.yml
                   parameters:
                     serviceConnection: 'az-dev'
   - stage: deploy_prd
@@ -191,7 +191,7 @@ stages:
           runOnce:
             deploy:
               steps:
-                - template: bolero,ci-cd.yml
+                - template: bolero.ci-cd.yml
                   parameters:
                     serviceConnection: 'az-prd'
       - deployment: deploy_generator
