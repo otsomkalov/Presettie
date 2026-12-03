@@ -18,10 +18,10 @@
     <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
-    <PackageReference Include="otsom.fs.Extensions" Version="0.1.9" />
+    <PackageReference Include="otsom.fs.Extensions" Version="0.2.1" />
     <PackageReference Include="SpotifyAPI.Web" Version="7.4.2" />
-    <PackageReference Include="otsom.fs.OAuth" Version="0.3.3" />
-    <PackageReference Include="otsom.fs.OAuth.Spotify" Version="0.3.2" />
+    <PackageReference Include="otsom.fs.OAuth" Version="0.4.1" />
+    <PackageReference Include="otsom.fs.OAuth.Spotify" Version="0.4.1" />
   </ItemGroup>
 
   <ItemGroup>
